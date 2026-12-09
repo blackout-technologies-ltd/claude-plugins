@@ -37,19 +37,24 @@ specifics are per-repository and rot when the code moves.
 | **Platform mechanics** | detail the shared contract deliberately leaves out |
 | **Defence in depth** | the layers that back each other up, so a gap in one is not automatically a defect |
 | **Landmines** | traps that have caused a previous run to report something false |
+| **What a change puts at risk** | file or area -> the guarantees a diff there can break; `blackout-behaviour-guard` reads this first |
 | **Deliberate - do not report** | intentional behaviour, each row naming *why* |
+| **Open findings are tracked elsewhere** | the Confluence space and folder id for dated audit pages, the page title pattern, the local report directory |
 | **Neighbouring repositories** | where the wire contract is actually defined |
 
 If the map is missing or a section is empty, say so and derive what you need from the code -
 then write it, because populating the map is half of what this skill is for. A first run
 against a fresh repository is expected to produce a map, not to find one.
 
+The map may carry more sections than these. When you rewrite it, carry every section over;
+the ones not listed here belong to other readers.
+
 ## Scope and authority
 
 Report both directions. **Edit neither `HOW-IT-WORKS.md` nor the code.**
 
-The one file this skill writes is the map, its own index. That is not an exception: the map is
-this skill's finding, not a source of truth.
+What this skill writes: the local report, a new dated Confluence page, and the map - its own
+index. None is an exception: all three are this skill's findings, not a source of truth.
 
 The contract is not automatically right. It was written from intent, and the code has had
 production contact - some divergences are the code being correct and the document lagging. Say
@@ -86,8 +91,8 @@ Stale side:  code | contract | neither | unknown - and the reasoning
 against one of those is noise. `unknown` is a legitimate answer and better than a guess.
 
 **Granularity: one block per testable claim, not one per section.** A section asserting four
-separate things gets four blocks. Expect at least 25-35 blocks - one per testable claim,
-however many that comes to. If you produce one per section, you have summarised the document
+separate things gets four blocks - typically 25-35 for the whole document, however many the
+claims come to. If you produce one per section, you have summarised the document
 rather than tested it. `Evidence: read X, it does Y` is the
 load-bearing line - a status without one is an opinion.
 
@@ -150,24 +155,73 @@ client. Say which of the two you established, and how.
 
 ## Output
 
-Two artifacts.
+Three steps, in this order. The order is what keeps the audit honest.
 
-1. **The report** - a dated file in the repository's gitignored docs directory. Guarantee
-   blocks, then findings ordered by consequence: a broken block outranks a broken report
-   outranks a stale sentence in the document.
-2. **The map** - `.claude/blackout-behaviour-map.md`, committed. Rewrite it whole; a
-   half-updated map is worse than a missing one.
+### 1. Audit blind, write the local report
 
-If your caller has told you not to edit files, put the map corrections in the report as an
-applyable list and say the map was not written. Do not skip deriving them.
+Derive every finding from the code before you open anything that lists earlier findings:
+no Confluence page, no earlier dated report in the docs directory. A finding you were told
+about is one you go looking for; one you were not told about is one you notice. Reading the
+old list first loses the second kind and keeps fixed items alive.
+
+Write the report as a dated file in the local report directory the map names: guarantee blocks,
+then findings ordered by consequence (a broken block outranks a broken report outranks a stale
+sentence in the document). Number the findings; the numbers are what the next run compares
+against.
+
+### 2. Compare with the last published audit
+
+Now find the newest page for this platform in the Confluence folder the map names (title
+pattern `<YYYY-MM-DD> <Platform> behaviour conformance audit`; the folder holds both clients).
+Read its findings tables.
+
+For every finding on that page with no match among yours, **go back to the code and re-read
+the evidence location it cites**, then give it a status. You have the code; leaving it unread
+because your own pass did not mention it is not an option. Match on mechanism, not wording -
+the same defect can have moved file.
+
+Every earlier finding gets exactly one of these statuses, and no other word:
+
+| Status | Means | Evidence must show |
+|---|---|---|
+| FIXED | the defect no longer exists | the cited code now does the right thing - quote what changed |
+| PARTIALLY FIXED | part of the defect is gone | which part is gone and which remains |
+| STILL OPEN | unchanged in substance | where it lives now |
+| WORSENED | still open and now affects more | what it newly affects |
+| NOT RE-CHECKED | you could not read what it depends on | what was unavailable (e.g. no backend checkout) |
+
+"Probably fixed" and "not re-found" are not statuses. If the code moved and you cannot find
+where the behaviour now lives, it is STILL OPEN with that said, not FIXED.
+
+Every finding of yours is either `NEW` or carries the earlier page's reference (`11-25 #4`).
+If the folder holds no earlier page for this platform, say so and mark everything `NEW`.
+
+### 3. Publish a new dated page
+
+Create a new page in the same folder, titled with today's date in the pattern above. Never
+edit an earlier page - each one is the record of what was true on its date.
+
+Layout, in this order: snapshot line (repo, branch, commit; backend commit if read) · what
+this is · executive summary in product language · **Progress since the previous run** (the
+status table from step 2, then a one-line Net count) · results by area · findings worst
+first, each with evidence and its `NEW` / earlier reference · decisions needed · method
+(what was read in full, what was spot-checked, what was not read).
+
+Then update the map: rewrite it whole (a half-updated map is worse than a missing one) and
+commit it. If your caller has told you not to edit files, put the map corrections in the
+report as an applyable list and say the map was not written. Do not skip deriving them.
 
 Record undecided divergences in the report. Never only in a commit message.
 
-Open findings are tracked in Confluence, linked from the map. **Do not read that page before
-auditing**: re-derive from the code, then compare, so a finding that has since been fixed drops
-off and a new one is not lost among familiar ones. Say which of your findings are already
-tracked and which are new. On a first run for a repository there is no such page yet - say so,
-record every finding as new, and note that a page should be created.
+### Unattended runs
+
+When the run was started by a schedule rather than a person, the local report directory and
+working tree do not outlive the session - the Confluence page is the only thing that does. So:
+
+- add the guarantee blocks to the page as a final **Appendix: guarantee blocks** section;
+- do not commit or push; add the map corrections as an **Appendix: map corrections** section,
+  applyable as written;
+- publish without waiting for confirmation, and end with the page link.
 
 ## Common mistakes
 
