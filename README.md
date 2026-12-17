@@ -55,9 +55,10 @@ The source of truth is now this repo; the copies in `android/.claude/skills/` an
 
 | Skill | Use it for |
 |---|---|
-| `releasing-backend-to-production` | Cutting a backend release from master: date-based tag (`vY.MM.DD`, Y = last digit of the year), GitHub release with generated notes, and plain-language release notes posted to `#product-dashboard` |
+| `releasing-backend-to-production` | Cutting a backend release from master: date-based tag (`vY.MM.DD`, Y = last digit of the year) and GitHub release with generated notes |
+| `posting-backend-release-notes` | Plain-language notes in `#product-dashboard` for releases already published: covers every release since the last one announced there, as a headline message with the full notes in its thread. Never publishes a release |
 
-Publishing the GitHub release is what deploys production, so the skill drafts everything and asks once before it publishes. Install with `/plugin install backend-release@blackout`.
+Publishing the GitHub release is what deploys production, so the release skill previews everything and asks once before it publishes. The Slack notes are a separate step, offered once the release is out. Install with `/plugin install backend-release@blackout`.
 
 ## Changing a plugin
 
