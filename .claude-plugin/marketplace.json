@@ -23,6 +23,11 @@
       "name": "backend-release",
       "source": "./plugins/backend-release",
       "description": "Cut a production release of the Laravel backend (date-based tag, GitHub release), and post plain-language release notes to Slack."
+    },
+    {
+      "name": "year-wrapped",
+      "source": "./plugins/year-wrapped",
+      "description": "A positives-focused 'wrapped' year-in-review page for any repository: commits, PRs, releases, tests, coverage, file sizes, architecture and fixes."
     }
   ],
   "description": "Shared Claude Code plugins for Blackout engineering."

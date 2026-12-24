@@ -9,6 +9,7 @@ Shared skills for the engineering team.
 /plugin install pr-descriptions@blackout
 /plugin install jira-tickets@blackout
 /plugin install client-contract@blackout  # Mobile only, for architectural reviews, etc
+/plugin install year-wrapped@blackout
 ```
 
 Update later with `/plugin marketplace update blackout`.
@@ -59,6 +60,20 @@ The source of truth is now this repo; the copies in `android/.claude/skills/` an
 | `posting-backend-release-notes` | Plain-language notes in `#product-dashboard` for releases already published: covers every release since the last one announced there, as a headline message with the full notes in its thread. Never publishes a release |
 
 Publishing the GitHub release is what deploys production, so the release skill previews everything and asks once before it publishes. The Slack notes are a separate step, offered once the release is out. Install with `/plugin install backend-release@blackout`.
+
+## year-wrapped
+
+| Skill | Use it for |
+|---|---|
+| `year-wrapped` | An end-of-year "wrapped" page for a repo: what the codebase gained this year, positives only, every figure from git, GitHub or Sonar |
+
+Ask for "a 2026 wrapped for this repo". `plugins/year-wrapped/scripts/wrapped_stats.py` does the counting and also runs on its own:
+
+```
+python3 wrapped_stats.py . 2026 origin/develop > wrapped.json
+```
+
+It needs `gh` signed in for PRs and releases. For coverage and code smells, set `SONAR_TOKEN` (read it from a file), `SONAR_PROJECT` and, for a self-hosted server, `SONAR_HOST`. A `.mailmap` in the repo merges authors who commit under two names.
 
 ## Changing a plugin
 
