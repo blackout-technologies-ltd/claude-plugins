@@ -1,0 +1,5 @@
+{
+  "name": "year-wrapped",
+  "version": "0.1.0",
+  "description": "A positives-focused 'wrapped' year-in-review page for any repository: commits, PRs, releases, tests, coverage, file sizes, architecture, features and fixes."
+}
